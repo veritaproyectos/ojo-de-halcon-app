@@ -141,6 +141,7 @@ button.disp{display:block;width:100%;font-size:16px;padding:12px;margin:6px 0 0}
 select.colsel{width:100%}.cl{max-height:150px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px;padding:0 8px}.cl .kv{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;min-height:34px;border-bottom:1px solid var(--bd)}.cl .kv:last-child{border-bottom:0}button.clq{background:none;border:0;color:#c0392b;font-weight:600;padding:4px 6px;min-height:0;box-shadow:none}.cla{display:flex;gap:8px;margin-top:8px}.cla input{flex:1;min-width:0}
 .rkc{display:flex;flex-direction:column}.rkl{max-height:170px;overflow-y:auto}.rkb{margin-top:auto;width:100%}.rkc .rkl+.rkb{margin-top:10px}
 .kpi2 .kl b{color:var(--tx)}
+.gol{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:14px}.gol select{width:auto;padding:6px 8px}
 </style></head><body>
 <header><div class="br2"><span id="lg"></span><div class="br"><h1>OJO DE HALCÓN</h1><small>Logística Sanse by Vera</small></div></div><nav id="nv"></nav><div class="hr"><span id="ist" class="ist"></span><label class="rl" id="rl" title="Cargar inventario de nuevo" aria-label="Cargar inventario de nuevo"><span id="rli"></span><input type="file" hidden accept=".xlsx,.xls,.csv" onchange="imp(this.files[0]);this.value=''"></label><span id="fsp" class="fsp bad" onclick="pillClick()"></span></div></header>
 <div id="ov" class="ov" onclick="if(event.target===this)ovx(false)"><div class="mb" role="dialog" aria-modal="true"><h3 id="ovh" style="margin-top:0"></h3><p id="ovt"></p><div class="bt"><button onclick="ovx(false)">Cancelar</button><button id="ovy" class="dn" onclick="ovx(true)"></button></div></div></div>
@@ -154,7 +155,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S){S={locs:{},inv:[],aud:[],unk:[],cfg:{dias:180,user:''}};DEF.forEach(([id,r,c])=>S.locs[id]={r,c,a:1})}
 // Recuperar ubicaciones borradas por error (una sola vez, vuelven a su sitio del plano)
 (function(){S.cfg=S.cfg||{};const RE=['A0153'];if(S.cfg.recup1)return;let hay=false;RE.forEach(id=>{if(S.locs[id])return;const d=DEF.find(x=>x[0]===id);if(!d)return;const ocup=Object.values(S.locs).some(l=>l.r===d[1]&&l.c===d[2]);S.locs[id]=ocup?{r:null,c:null,a:1}:{r:d[1],c:d[2],a:1};hay=true});if(Array.isArray(S.unk))S.unk=S.unk.filter(d=>!S.locs[d]);S.cfg.recup1=1;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}})();
-const VERSION='Versión 3 · plano con zoom y barra inferior para tablet · app instalable · arreglo sin conexión · sin borrar ubicaciones · botón ubicación libre · colaboradores · informe de ubicaciones con errores · a revisar descuenta · registro 5 líneas';
+const VERSION='Versión 3 · plano con zoom y barra inferior para tablet · app instalable · arreglo sin conexión · sin borrar ubicaciones · botón ubicación libre · colaboradores · informe de ubicaciones con errores · a revisar descuenta · registro 5 líneas · orden de la guiada';
 let ZM=false,PG=0,PS=50,GD=false,EDI=null,UBO=false,FIL=null,V='tab',SEL=null,Q='',OLD=false,LQ='';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('No se pudo guardar en este navegador (almacenamiento lleno).')}autoSave()};
 const msg=t=>{$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',9000)};
@@ -261,7 +262,7 @@ const pp=fm?[]:ps(),dis=pp.map(p=>[p,ck(p)]).filter(([,k])=>k.s=='otra').map(([p
 S.aud.push({f:hoy(),h:hm(),c,n:m==='OK'||m===DISP?0:Math.min(99,Math.max(1,Math.floor(+$('#an').value)||1)),m,u,p:pp.join('-'),o});
 if(m==='MAL UBICADO'||m==='SIN UBICACION')pp.forEach(p=>{const k=ck(p);if(k.s=='ok')return;if(!CR().some(x=>!x.ok&&x.p===p&&x.r===u))CR().push({f:hoy(),c,p,s:k.s=='no'?'No figura en el sistema':k.w.join('/'),r:u,ok:0})});
 save();let nx=null;
-if(FIL){const ix=idx(),ids=Object.entries(S.locs).filter(([k,l])=>l.r!=null&&mt(k,ix)).sort(([,a],[,b])=>a.r-b.r||a.c-b.c).map(([k])=>k),done=k=>S.aud.some(x=>x.u===k&&x.f===hoy()&&x.m!==COR),i=ids.indexOf(u);nx=[...ids.slice(i+1),...ids.slice(0,Math.max(i,0))].find(k=>!done(k))||null;SEL=nx}
+if(FIL){const ids=glist(),done=k=>S.aud.some(x=>x.u===k&&x.f===hoy()&&x.m!==COR),i=ids.indexOf(u);nx=[...ids.slice(i+1),...ids.slice(0,Math.max(i,0))].find(k=>!done(k))||null;SEL=nx}
 msg((m===DISP?u+' guardada como ubicación libre':'Auditoría guardada en '+u)+(nx?'. Siguiente: '+nx:''));R()}
 const fl=()=>{const q=Q.toLowerCase();let r=S.inv;if(q)r=r.filter(x=>[x.p,x.r,x.e,x.g,x.d].join(' ').toLowerCase().includes(q));if(OLD)r=r.filter(x=>dias(x.f)>S.cfg.dias);return r};
 const npg=rs=>Math.max(1,Math.ceil(rs.length/PS));
@@ -305,10 +306,12 @@ const logCor=(x,quien)=>S.aud.push({f:hoy(),h:hm(),c:quien,n:0,m:COR,u:x.r,p:Str
 function tgc(i){const x=CR()[i],k=x.p+'|'+x.r+'|'+x.f;if(x.ok){x.ok=0;S.aud=S.aud.filter(a=>a.k!==k);msg('Corrección reabierta y quitada del informe.')}else{x.ok=hoy();logCor(x,S.cfg.user||'SIN INDICAR');msg(S.cfg.user?'Corrección anotada en el informe.':'Anotada en el informe como SIN INDICAR. Puedes ponerle tu nombre con ✎ en el Informe.')}save();R()}
 function delc(i){ask('¿Quitar esta corrección de la lista?','Solo se borra de esta lista; el Informe de auditorías no cambia.',()=>{CR().splice(i,1);save();R()},'Sí, quitar')}
 function rst(){ask('¿Reiniciar el inventario?','Se borra el inventario cargado y la app vuelve a la pantalla inicial para adjuntar un Excel nuevo. Se conservan las auditorías, las correcciones, las ubicaciones y los ajustes. Si quieres, haz antes una copia de seguridad en Ajustes.',()=>{S.inv=[];S.invDate=null;S.invTs=null;S.unk=[];Q='';FIL=null;SEL=null;save();msg('Inventario reiniciado. Adjunta un Excel para empezar.');go('tab')},'Sí, reiniciar')}
-function glist(){const ix=idx();return Object.entries(S.locs).filter(([k,l])=>l.r!=null&&mt(k,ix)).sort(([,a],[,b])=>a.r-b.r||a.c-b.c).map(([k])=>k)}
+function glist(){const ix=idx(),o=S.cfg.gord||'plano',L=Object.entries(S.locs).filter(([k,l])=>l.r!=null&&mt(k,ix));
+if(o==='plano')L.sort(([,a],[,b])=>a.r-b.r||a.c-b.c);else{const isA=k=>/^A\d{4}$/.test(k)?0:1,cmp=(a,b)=>a.localeCompare(b,'es',{numeric:true});L.sort(([a],[b])=>isA(a)-isA(b)||(isA(a)?cmp(a,b):o==='asc'?cmp(a,b):cmp(b,a)))}return L.map(([k])=>k)}
+function gord(v){S.cfg.gord=v;save();const ids=glist();SEL=ids.find(k=>!gdone(k))||ids[0]||null;R()}
 const gdone=k=>S.aud.some(x=>x.u===k&&x.f===hoy()&&x.m!==COR);
 function gbar(){const ids=glist(),d=ids.filter(gdone).length,tot=ids.length,pc=tot?Math.round(d*100/tot):0;
-return`<div class="info"><b>Auditoría guiada · ${NM[FIL]}</b>: ${d} de ${tot} (${pc}%)<div class="pg"><i style="width:${pc}%"></i></div>${tot&&d===tot?'<b>Recorrido completo.</b> <button class="pri sm" onclick="go(\'inf\')">Ver informe</button>':'<button class="pri sm" onclick="gnext()">Saltar ▸</button>'} <button class="sm" onclick="gexit()">Salir</button></div>`}
+return`<div class="info"><b>Auditoría guiada · ${NM[FIL]}</b>: ${d} de ${tot} (${pc}%)<div class="pg"><i style="width:${pc}%"></i></div>${tot&&d===tot?'<b>Recorrido completo.</b> <button class="pri sm" onclick="go(\'inf\')">Ver informe</button>':'<button class="pri sm" onclick="gnext()">Saltar ▸</button>'} <button class="sm" onclick="gexit()">Salir</button> <label class="gol">Orden: <select onchange="gord(this.value)">${[['plano','Como en el plano'],['asc','De menor a mayor (A01, A02…)'],['desc','De mayor a menor (…A02, A01)']].map(([v,t])=>`<option value="${v}"${(S.cfg.gord||'plano')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>`}
 function gstart(){FIL=FIL||'rev';GD=true;Q='';const ids=glist();if(!ids.length){GD=false;return msg('No hay ubicaciones para auditar con este filtro.')}SEL=ids.find(k=>!gdone(k))||ids[0];R()}
 function gnext(){const ids=glist(),i=ids.indexOf(SEL),n=[...ids.slice(i+1),...ids.slice(0,Math.max(i,0))].find(k=>!gdone(k));SEL=n||SEL;R()}
 const gexit=()=>{GD=false;FIL=null;SEL=null;R()};
